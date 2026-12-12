@@ -1,0 +1,34 @@
+# Koyeb deployment config
+# ينشر البوت كخدمة دائمة عبر Docker
+services:
+  - name: filebot
+    instance_type: free
+    docker:
+      image_type: dockerfile
+      build_context: .
+      dockerfile: Dockerfile
+    env:
+      - key: BOT_TOKEN
+        value: YOUR_BOT_TOKEN_HERE
+      - key: ANTHROPIC_API_KEY
+        value: ""
+      - key: MAX_FILE_MB
+        value: "50"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+    health_check:
+      http:
+        path: /
+        port: 8080
+        interval: 60
+        timeout: 10
+    # البوت يستخدم long-polling، ما يحتاج port مفتوح للخارج
+    # بس Koyeb requires a port - ما راح نستخدمه فعلياً
+    routes:
+      - path: /
+        port: 8080
+    regions:
+      - fra
+    scale:
+      min: 1
+      max: 1

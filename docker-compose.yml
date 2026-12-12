@@ -1,0 +1,26 @@
+services:
+  filebot:
+    build: .
+    container_name: filebot
+    restart: unless-stopped
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - MAX_FILE_MB=50
+      - POLLING_RESTART_DELAY=5
+      - PROCESS_TIMEOUT=900
+    volumes:
+      # حفظ مؤقت للملفات داخل الكونتينر (يُحذف تلقائياً بعد كل عملية)
+      - filebot_tmp:/tmp/filebot_users
+    tmpfs:
+      # /tmp سريع جداً لأنه في الرام
+      - /tmp:size=512M
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+volumes:
+  filebot_tmp:
